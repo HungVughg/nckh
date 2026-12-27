@@ -4,6 +4,8 @@
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.0%2B-ee4c2c.svg)](https://pytorch.org/)
 [![Ultralytics YOLO11](https://img.shields.io/badge/Ultralytics-YOLO11--Pose-00FFFF.svg)](https://docs.ultralytics.com/)
 [![Dataset: CSXA V3.0](https://img.shields.io/badge/Dataset-CSXA%20V3.0-green.svg)](https://doi.org/10.57760/sciencedb.15391)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/HungVughg/nckh/blob/main/notebooks/00_colab_run_all_in_one.ipynb)
 
 > **Đề tài Nghiên cứu Khoa học**: *Phát triển khung mô hình lai YOLO11-Pose–GCN cho định vị 23 điểm chuẩn giải phẫu và dự đoán góc C2–C7 trên ảnh X-quang cột sống cổ.*
 
@@ -98,13 +100,14 @@ python scripts/05_train_gcn.py --export-graph-figs --graph-fig-dir reports/figur
 ```
 
 ### 5.3. Huấn luyện & Đánh giá trên dữ liệu thật CSXA V3.0 (Google Colab GPU)
-Chạy lần lượt 3 Notebook chuẩn hóa trong thư mục `notebooks/` (Runtime → T4/L4 GPU):
+Khuyên dùng **Notebook All-in-One** (chạy trọn gói M1 → M2 → M4 → M5 bằng 1 lần bấm *Run all*, tự sao lưu & tự đóng gói `KET_QUA_NCKH.zip`), hoặc chạy rời 3 Notebook theo từng giai đoạn:
 
-| Thứ tự | Notebook Google Colab | Nội dung thực hiện |
-|---:|---|---|
-| 1 | [01_colab_train_yolo11_pose.ipynb](notebooks/01_colab_train_yolo11_pose.ipynb) | Giải nén CSXA V3.0 → EDA & chia tập cố định → Train YOLO11-Pose Baseline & Tuned → Xuất dự đoán `.npz` |
-| 2 | [02_colab_train_hybrid_gcn.ipynb](notebooks/02_colab_train_hybrid_gcn.ipynb) | Huấn luyện mô hình lai **YOLO11-Pose–GCN** (có hiệu chuẩn nhiễu) → So sánh YOLO vs Hybrid + vẽ PACS overlay |
-| 3 | [03_colab_evaluate_and_ablation.ipynb](notebooks/03_colab_evaluate_and_ablation.ipynb) | Khóa tập Test → Chạy **7 cấu hình Ablation Study × 3 seed** → Xuất bảng CSV/Markdown/LaTeX + Bland–Altman + Wilcoxon $p$-value |
+| Thứ tự | Notebook Google Colab | Mở nhanh trên Colab | Nội dung thực hiện |
+|---:|---|---|---|
+| **0 (Khuyên dùng)** | [00_colab_run_all_in_one.ipynb](notebooks/00_colab_run_all_in_one.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/HungVughg/nckh/blob/main/notebooks/00_colab_run_all_in_one.ipynb) | **Chạy trọn gói M1–M5 (tự Resume nếu ngắt phiên) → xuất 1 tệp `KET_QUA_NCKH.zip`** |
+| 1 | [01_colab_train_yolo11_pose.ipynb](notebooks/01_colab_train_yolo11_pose.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/HungVughg/nckh/blob/main/notebooks/01_colab_train_yolo11_pose.ipynb) | Giải nén CSXA V3.0 → EDA & chia tập cố định → Train YOLO11-Pose → Xuất `.npz` |
+| 2 | [02_colab_train_hybrid_gcn.ipynb](notebooks/02_colab_train_hybrid_gcn.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/HungVughg/nckh/blob/main/notebooks/02_colab_train_hybrid_gcn.ipynb) | Huấn luyện mô hình lai **YOLO11-Pose–GCN** → So sánh YOLO vs Hybrid + vẽ PACS overlay |
+| 3 | [03_colab_evaluate_and_ablation.ipynb](notebooks/03_colab_evaluate_and_ablation.ipynb) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/HungVughg/nckh/blob/main/notebooks/03_colab_evaluate_and_ablation.ipynb) | Khóa tập Test → **7 cấu hình Ablation × 3 seed** → Xuất CSV/MD/LaTeX + Bland–Altman |
 
 ### 5.4. Chạy Suy luận 1 lệnh & Ứng dụng Web Demo (Bảo vệ đề tài)
 ```bash

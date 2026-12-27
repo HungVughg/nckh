@@ -20,6 +20,7 @@ def test_streamlit_demo_app_syntax_is_valid() -> None:
 def test_all_research_deliverables_exist() -> None:
     required_files = [
         "README.md",
+        "LICENSE",
         ".gitignore",
         "requirements.txt",
         "configs/project.yaml",
@@ -45,6 +46,7 @@ def test_all_research_deliverables_exist() -> None:
         "scripts/07_evaluate_all.py",
         "scripts/08_infer_demo.py",
         "scripts/09_generate_architecture_diagram.py",
+        "notebooks/00_colab_run_all_in_one.ipynb",
         "notebooks/01_colab_train_yolo11_pose.ipynb",
         "notebooks/02_colab_train_hybrid_gcn.ipynb",
         "notebooks/03_colab_evaluate_and_ablation.ipynb",
