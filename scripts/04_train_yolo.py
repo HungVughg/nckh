@@ -33,6 +33,8 @@ def main() -> None:
     parser.add_argument("--batch", type=int, default=None, help="Optional override for batch size")
     parser.add_argument("--device", type=str, default=None, help="Device e.g. '0' for GPU or 'cpu'")
     parser.add_argument("--eval-only-weights", type=str, default=None, help="Skip training and evaluate existing .pt")
+    parser.add_argument("--fallback-images-dir", type=str, default=None, help="Fallback dir for PNGs across Colab sessions")
+    parser.add_argument("--fallback-labels-dir", type=str, default=None, help="Fallback dir for JSONs across Colab sessions")
     parser.add_argument("--export-splits", nargs="+", default=["val"], help="Splits to predict & export .npz for GCN")
     parser.add_argument("--num-vis", type=int, default=12, help="Number of predicted validation overlays to render")
     args = parser.parse_args()
@@ -96,6 +98,8 @@ def main() -> None:
             imgsz=imgsz,
             device=args.device,
             save_npz=npz_path,
+            fallback_images_dir=args.fallback_images_dir,
+            fallback_labels_dir=args.fallback_labels_dir,
         )
 
         metrics = compute_landmark_metrics(

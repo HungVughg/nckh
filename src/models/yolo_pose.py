@@ -186,12 +186,14 @@ class YOLO11PoseModel:
         conf: float = 0.05,
         device: Optional[str] = None,
         save_npz: Optional[str | Path] = None,
+        fallback_images_dir: Optional[str | Path] = None,
+        fallback_labels_dir: Optional[str | Path] = None,
     ) -> Dict[str, np.ndarray]:
         """Run inference across a fixed split (train/val/test) and optionally save standardized .npz bundle.
 
         The exported .npz bundle directly feeds both Milestone M2 evaluation and Stage-1 GCN training!
         """
-        df = pd.read_csv(splits_csv)
+        df = pd.read_csv(splits_csv, dtype={"stem": str})
         sub_df = df[df["split"] == split].reset_index(drop=True)
         if sub_df.empty:
             raise ValueError(f"No samples found for split='{split}' in {splits_csv}")
@@ -212,14 +214,43 @@ class YOLO11PoseModel:
             if "curvature" in sub_df.columns
             else np.array(["Unknown"] * n)
         )
-        image_paths = sub_df["yolo_image_path"].astype(str).to_numpy() if "yolo_image_path" in sub_df.columns else sub_df["image_path"].astype(str).to_numpy()
+        raw_img_col = (
+            sub_df["yolo_image_path"].astype(str).to_numpy()
+            if "yolo_image_path" in sub_df.columns
+            else sub_df["image_path"].astype(str).to_numpy()
+        )
+        resolved_image_paths: List[str] = []
+
+        fb_img_dir = Path(fallback_images_dir) if fallback_images_dir else None
+        fb_lbl_dir = Path(fallback_labels_dir) if fallback_labels_dir else None
 
         for i, row in sub_df.iterrows():
-            img_p = Path(str(image_paths[i]))
+            stem = str(stems[i])
+            img_p = Path(str(raw_img_col[i]))
             if not img_p.exists():
                 img_p = Path(str(row["image_path"]))
-            json_p = Path(str(row["json_path"]))
+            if not img_p.exists() and fb_img_dir is not None:
+                cand = fb_img_dir / f"{stem}.png"
+                if cand.exists():
+                    img_p = cand
+            if not img_p.exists():
+                raise FileNotFoundError(
+                    f"Image not found for stem='{stem}'. Checked: {raw_img_col[i]}, {row['image_path']}"
+                    + (f", {fb_img_dir / (stem + '.png')}" if fb_img_dir else "")
+                )
 
+            json_p = Path(str(row["json_path"]))
+            if not json_p.exists() and fb_lbl_dir is not None:
+                cand_j = fb_lbl_dir / f"{stem}.json"
+                if cand_j.exists():
+                    json_p = cand_j
+            if not json_p.exists():
+                raise FileNotFoundError(
+                    f"Label JSON not found for stem='{stem}'. Checked: {row['json_path']}"
+                    + (f", {fb_lbl_dir / (stem + '.json')}" if fb_lbl_dir else "")
+                )
+
+            resolved_image_paths.append(str(img_p))
             parsed = load_labelme_keypoints(json_p, landmark_names)
             gt_kpts[i] = parsed.keypoints_xy
             if "pixel_equivalent" in sub_df.columns and pd.notna(row["pixel_equivalent"]):
@@ -236,7 +267,7 @@ class YOLO11PoseModel:
         bundle: Dict[str, np.ndarray] = {
             "stems": stems,
             "curvatures": curvatures,
-            "image_paths": image_paths,
+            "image_paths": np.asarray(resolved_image_paths, dtype=object),
             "img_sizes": img_sizes,
             "detected": detected,
             "pred_kpts": pred_kpts,
