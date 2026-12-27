@@ -1,0 +1,87 @@
+# ==========================================
+# Python & Environments
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+.venv/
+venv/
+ENV/
+env/
+
+# ==========================================
+# Jupyter / Colab / IDE
+# ==========================================
+.ipynb_checkpoints/
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# ==========================================
+# Datasets (DO NOT commit raw/processed X-rays to GitHub)
+# ==========================================
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+reports/m1_eda/eda_records.csv
+reports/m1_eda/manual_check_overlays/
+reports/m2_aug_checks/
+*.zip
+*.rar
+*.7z
+*.png
+*.jpg
+*.jpeg
+*.dcm
+*.xlsx
+*.xls
+# Allow small illustrative figures in docs/ and reports/
+!docs/**/*.png
+!docs/**/*.jpg
+!reports/figures/*.png
+!reports/figures/*.jpg
+
+# ==========================================
+# Model Weights, Training Logs & Outputs
+# ==========================================
+checkpoints/*
+!checkpoints/.gitkeep
+runs/
+weights/
+*.pt
+*.pth
+*.onnx
+*.engine
+wandb/
+mlruns/
+tensorboard/
+logs/
+*.log
+
+# ==========================================
+# Pytest & Coverage
+# ==========================================
+.pytest_cache/
+.coverage
+htmlcov/

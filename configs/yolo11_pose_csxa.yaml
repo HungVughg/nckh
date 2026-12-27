@@ -1,0 +1,23 @@
+# ==============================================================================
+# Cấu hình dataset Ultralytics YOLO11-Pose cho 23 điểm chuẩn CSXA V3.0
+# Đường dẫn `path` có thể được ghi đè tự động khi chạy trên Google Colab
+# ==============================================================================
+
+path: ../data/processed/yolo_csxa
+train: images/train
+val: images/val
+test: images/test
+
+# Số lượng điểm chuẩn và số chiều mỗi điểm (x, y, visibility)
+kpt_shape: [23, 3]
+
+# LƯU Ý Y KHOA:
+# Trên ảnh X-quang nghiêng cột sống cổ, nếu bật lật ngang (fliplr > 0),
+# các điểm 'left' (bờ trước) và 'right' (bờ sau) sẽ hoán đổi vị trí hình học.
+# Do đó, khuyến nghị mặc định đặt fliplr: 0.0 khi huấn luyện, hoặc dùng flip_idx dưới đây
+# nếu muốn thử nghiệm trong ma trận tối ưu ở Tháng 3.
+flip_idx: [1, 0, 2, 4, 3, 6, 5, 8, 7, 10, 9, 12, 11, 14, 13, 16, 15, 18, 17, 20, 19, 22, 21]
+
+# 1 lớp đối tượng duy nhất: vùng cột sống cổ C2-C7
+names:
+  0: cervical_spine

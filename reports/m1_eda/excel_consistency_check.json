@@ -1,0 +1,23 @@
+{
+  "samples_checked": 4960,
+  "samples_with_excel_cobb": 4960,
+  "samples_with_pixel_equivalent": 4960,
+  "pixel_equivalent_check": {
+    "median_value": 2.7375,
+    "median_c4_height_px": 44.01,
+    "c4_height_if_div_mm": 16.08,
+    "c4_height_if_mul_mm": 120.48,
+    "recommended_pixel_eq_is_px_per_mm": true,
+    "recommended_formula": "mm = px / pixel_equivalent"
+  },
+  "cobb_formula_check": {
+    "mae_by_convention_deg": {
+      "lordosis_positive": 0.0001,
+      "kyphosis_positive": 24.5244,
+      "unsigned_abs": 3.2423
+    },
+    "best_matching_convention": "lordosis_positive",
+    "best_mae_deg": 0.0001,
+    "exact_match_within_0_5deg": true
+  }
+}

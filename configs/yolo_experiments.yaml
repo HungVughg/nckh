@@ -1,0 +1,122 @@
+# ==============================================================================
+# Ma trận Thí nghiệm YOLO11-Pose (Tháng 2 Baseline & Tháng 3 Tuần 9-10 Tối ưu)
+# Quy tắc đặt tên chuẩn NCKH: expXX_<role>_<backbone>_img<size>_<tag>
+# ==============================================================================
+
+naming_convention: "exp{id:02d}_{role}_{backbone}_img{imgsz}_{tag}_s{seed}"
+
+# Các tham số mặc định an toàn cho ảnh X-quang nghiêng cột sống cổ
+defaults:
+  seed: 42
+  epochs: 120
+  patience: 25
+  batch: 16
+  workers: 2
+  optimizer: "AdamW"
+  lr0: 0.001
+  lrf: 0.01
+  weight_decay: 0.0005
+  cos_lr: true
+  warmup_epochs: 3.0
+  # Augmentation y khoa có kiểm soát:
+  # - Tắt mosaic ở 15 epoch cuối để tránh cắt đứt chuỗi C2-C7
+  # - Tắt fliplr mặc định vì X-quang nghiêng CSXA chuẩn hóa hướng nhìn trái
+  # - Giới hạn xoay <= 10 độ, dịch chuyển <= 8%, scale <= 20%
+  degrees: 10.0
+  translate: 0.08
+  scale: 0.20
+  shear: 2.0
+  fliplr: 0.0
+  flipud: 0.0
+  hsv_h: 0.0
+  hsv_s: 0.0
+  hsv_v: 0.25
+  mosaic: 0.3
+  close_mosaic: 15
+  # Trọng số loss (ưu tiên cao hơn cho pose keypoint loss)
+  box: 7.5
+  pose: 12.0
+  kobj: 1.5
+  cls: 0.5
+
+experiments:
+  # Thí nghiệm 00: Chạy thử nhanh (smoke test 2-5 epochs trên dữ liệu mẫu / Colab)
+  exp00_smoke_yolo11n_img320:
+    description: "Smoke test end-to-end nhanh để kiểm tra pipeline trước khi train thật"
+    model: "yolo11n-pose.pt"
+    imgsz: 320
+    epochs: 3
+    batch: 8
+    freeze: 0
+
+  # Thí nghiệm 01 (Tháng 2 - Tuần 6-7): Baseline nhẹ
+  exp01_baseline_yolo11n_img640:
+    description: "Baseline v1 nhẹ (YOLO11n-Pose, 640px) làm mốc so sánh tốc độ/độ chính xác"
+    model: "yolo11n-pose.pt"
+    imgsz: 640
+    epochs: 100
+    batch: 16
+    freeze: 0
+
+  # Thí nghiệm 02 (Tháng 2 - Tuần 7-8): Baseline chính thức (Khuyên chạy đầu tiên trên Colab T4)
+  exp02_baseline_yolo11s_img640:
+    description: "Baseline chính thức (YOLO11s-Pose, 640px, fliplr=0.0)"
+    model: "yolo11s-pose.pt"
+    imgsz: 640
+    epochs: 120
+    batch: 16
+    freeze: 0
+
+  # Thí nghiệm 03 (Tháng 3 - Tuần 9-10): Tăng độ phân giải lên 800px cho điểm góc đốt sống nhỏ
+  exp03_tuned_yolo11s_img800:
+    description: "Tối ưu độ phân giải 800px + tăng trọng số pose loss=15.0"
+    model: "yolo11s-pose.pt"
+    imgsz: 800
+    epochs: 120
+    batch: 8
+    pose: 15.0
+    freeze: 0
+
+  # Thí nghiệm 04 (Tháng 3 - Tuần 9-10): Backbone mạnh hơn + đóng băng 10 tầng đầu
+  exp04_tuned_yolo11m_img640_freeze10:
+    description: "Backbone YOLO11m-Pose với chiến lược đóng băng 10 tầng đầu chống overfit"
+    model: "yolo11m-pose.pt"
+    imgsz: 640
+    epochs: 120
+    batch: 12
+    lr0: 0.0007
+    pose: 15.0
+    freeze: 10
+
+  # Thí nghiệm 05 (Tháng 3 - Tuần 10): Ứng viên tối ưu cao nhất trên Colab GPU
+  exp05_tuned_yolo11m_img800_posew:
+    description: "YOLO11m-Pose 800px, lr0=5e-4, pose=18.0, tắt mosaic hoàn toàn giữ nguyên chuỗi C2-C7"
+    model: "yolo11m-pose.pt"
+    imgsz: 800
+    epochs: 150
+    batch: 8
+    lr0: 0.0005
+    pose: 18.0
+    kobj: 2.0
+    mosaic: 0.0
+    freeze: 0
+
+  # ============================================================================
+  # Thí nghiệm Đối chứng Ngoài họ YOLO11 (External Cross-Generation Baselines)
+  # Giữ nguyên tuyệt đối siêu tham số với exp02 để so sánh công bằng!
+  # ============================================================================
+  exp06_compare_yolov8s_img640:
+    description: "Đối chứng ngoài họ YOLO11: YOLOv8s-Pose 640px (cùng siêu tham số với exp02)"
+    model: "yolov8s-pose.pt"
+    imgsz: 640
+    epochs: 120
+    batch: 16
+    freeze: 0
+
+  exp07_compare_yolov8m_img640:
+    description: "Đối chứng ngoài họ YOLO11: YOLOv8m-Pose 640px"
+    model: "yolov8m-pose.pt"
+    imgsz: 640
+    epochs: 120
+    batch: 12
+    freeze: 0

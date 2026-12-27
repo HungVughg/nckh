@@ -1,0 +1,46 @@
+# ==============================================================================
+# Cấu hình Đồ thị Giải phẫu 23 Node & Mô hình lai YOLO11-Pose–GCN
+# ==============================================================================
+
+graph:
+  num_nodes: 23
+  # 3 cấu hình đồ thị phục vụ nghiên cứu chính và Ablation Study (Tháng 5):
+  # - "chain": nối tuần tự theo trục cột sống
+  # - "intra_vertebral": nối 4 cạnh + 2 đường chéo trong từng thân đốt sống
+  # - "full_anatomical": (Đề xuất chính) cấu trúc thân đốt sống + liên kết đĩa đệm liên đốt
+  topology: "full_anatomical"
+  add_self_loops: true
+  normalize: "symmetric"  # D^(-1/2) * A_hat * D^(-1/2)
+
+gcn:
+  # Đặc trưng đầu vào cho mỗi node:
+  # [x_norm, y_norm, conf, dx_centroid, dy_centroid, one_hot_node_id (23)] -> tổng 28 chiều
+  use_confidence: true
+  use_relative_coords: true
+  use_node_identity: true
+  hidden_dim: 128
+  num_layers: 3
+  dropout: 0.1
+  residual: true
+  max_offset_scale: 0.15  # Giới hạn biên độ dịch chuyển (dx, dy) để ổn định hội tụ
+
+loss:
+  coord_loss: "smooth_l1"        # "smooth_l1" hoặc "wing"
+  coord_weight: 1.0
+  bone_length_weight: 0.2        # Bảo toàn kích thước/hình dạng đốt sống (Geometric Consistency)
+  cobb_angle_weight: 0.15        # Ràng buộc trực tiếp độ chính xác góc Cobb C2-C7
+
+training:
+  stage1_freeze_yolo:
+    epochs: 150
+    batch_size: 64
+    lr: 1.0e-3
+    weight_decay: 1.0e-4
+    scheduler: "cosine"
+    early_stopping_patience: 25
+    synthetic_noise_std: 0.012   # Nhiễu Gaussian huấn luyện tăng độ bền vững cho GCN độc lập
+  stage2_end_to_end:
+    enabled: false               # Bật khi fine-tune toàn bộ trên Google Colab GPU
+    epochs: 30
+    yolo_lr: 1.0e-4
+    gcn_lr: 5.0e-4
